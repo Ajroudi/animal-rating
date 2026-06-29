@@ -7,6 +7,7 @@ use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: VoteRepository::class)]
+#[ORM\UniqueConstraint(name: 'uniq_vote_name', columns: ['name'])]
 class Vote
 {
     #[ORM\Id]
@@ -14,19 +15,19 @@ class Vote
     #[ORM\Column]
     private ?int $id = null;
 
-    #[ORM\Column(length: 100)]
-    #[Assert\NotBlank]
+    #[ORM\Column(length: 100, unique: true)]
+    #[Assert\NotBlank(message: 'Please enter your name.')]
     #[Assert\Length(max: 100)]
     private ?string $name = null;
 
     #[ORM\Column(length: 100)]
-    #[Assert\NotBlank]
+    #[Assert\NotBlank(message: 'Please enter an animal.')]
     #[Assert\Length(max: 100)]
     private ?string $animal = null;
 
     #[ORM\Column]
-    #[Assert\NotNull]
-    #[Assert\Range(min: 0, max: 100)]
+    #[Assert\NotNull(message: 'Please enter a score.')]
+    #[Assert\Range(min: 0, max: 100, notInRangeMessage: 'Score must be between {{ min }} and {{ max }}.')]
     private ?int $score = null;
 
     public function getId(): ?int
@@ -41,7 +42,7 @@ class Vote
 
     public function setName(string $name): static
     {
-        $this->name = $name;
+        $this->name = trim($name);
 
         return $this;
     }
@@ -53,7 +54,7 @@ class Vote
 
     public function setAnimal(string $animal): static
     {
-        $this->animal = $animal;
+        $this->animal = ucfirst(strtolower(trim($animal)));
 
         return $this;
     }

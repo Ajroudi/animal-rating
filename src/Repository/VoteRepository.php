@@ -16,6 +16,11 @@ class VoteRepository extends ServiceEntityRepository
         parent::__construct($registry, Vote::class);
     }
 
+    public function findOneByName(string $name): ?Vote
+    {
+        return $this->findOneBy(['name' => trim($name)]);
+    }
+
     public function getAnimalStatistics(): array
     {
         return $this->createQueryBuilder('v')

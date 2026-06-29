@@ -4,6 +4,7 @@ namespace App\Controller;
 
 use App\Entity\Vote;
 use App\Form\VoteType;
+use App\Repository\VoteRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -12,29 +13,21 @@ use Symfony\Component\Routing\Attribute\Route;
 
 class VoteController extends AbstractController
 {
-    #[Route('/', name: 'vote_submit')]
-    public function index(Request $request, EntityManagerInterface $em): Response
+    #[Route('/', name: 'vote_submit', methods: ['GET', 'POST'])]
+    public function index(Request $request, EntityManagerInterface $em, VoteRepository $votes): Response
     {
         $form = $this->createForm(VoteType::class);
         $form->handleRequest($request);
+
         if ($form->isSubmitted() && $form->isValid()) {
-            $data = $form->getData();
+            $submitted = $form->getData();
 
-            $name = trim($data->getName());
-            $animal = ucfirst(strtolower(trim($data->getAnimal())));
-            $score = $data->getScore();
+            $vote = $votes->findOneByName($submitted->getName()) ?? new Vote();
+            $vote->setName($submitted->getName());
+            $vote->setAnimal($submitted->getAnimal());
+            $vote->setScore($submitted->getScore());
 
-            $vote = $em->getRepository(Vote::class)->findOneBy(['name' => $name]);
-            
-            if (!$vote) {
-                $vote = new Vote();
-                $vote->setName($name);
-                $em->persist($vote);
-            }
-        
-            $vote->setAnimal($animal);
-            $vote->setScore($score);
-
+            $em->persist($vote);
             $em->flush();
 
             $this->addFlash('success', 'Your vote has been saved.');
@@ -43,7 +36,7 @@ class VoteController extends AbstractController
         }
 
         return $this->render('vote/index.html.twig', [
-            'form' => $form->createView(),
+            'form' => $form,
         ]);
     }
 }
