@@ -4,11 +4,25 @@ Small Symfony application that lets visitors record their favourite animal with 
 score, and view aggregated statistics.
 
 - `/` — submit your name, an animal and a score (0–100).
-  Animal names are case-insensitive and stored consistently. Each person has a
-  single entry; submitting again with the same name replaces the previous animal
-  and score. Invalid input is not saved and the error is shown to the user.
+  Animal names are case-insensitive and stored consistently. Invalid input is not
+  saved and the error is shown to the user.
 - `/admin` — animals ranked by popularity (most-cited first), with the number of
   people who cited each animal and their average score.
+
+## Favourite-animals rule
+
+Each user keeps at most **3 animals**:
+
+- Submitting a new animal adds it to the user's list.
+- Resubmitting an animal the user already has updates its score and marks it as the
+  latest submission.
+- When the user exceeds 3 animals, the list is trimmed: the **last submitted animal
+  is always kept**, plus the **2 others with the highest score**. The remaining
+  entries are removed automatically.
+
+A user is identified case-insensitively and cannot have the same animal twice
+(unique `(name, animal)` index). The trimming logic lives in
+`App\Service\VoteManager`.
 
 ## Requirements
 

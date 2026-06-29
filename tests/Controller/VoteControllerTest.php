@@ -57,15 +57,134 @@ class VoteControllerTest extends WebTestCase
         $this->assertSame('Cat', $this->votes->findOneByName('Eve')->getAnimal());
     }
 
-    public function testResubmissionReplacesPreviousEntry(): void
+    public function testUserNameIsCaseInsensitive(): void
     {
-        $this->submitVote('John', 'Dog', 50);
+        $this->submitVote('akrem', 'Dog', 50);
+        $this->submitVote('Akrem', 'Cat', 60);
+        $this->submitVote('AKREM', 'Goat', 70);
+        $this->submitVote('akREM', 'Fish', 80);
+
+        $animals = array_map(
+            static fn ($v) => $v->getAnimal(),
+            $this->votes->findByName('akrem')
+        );
+
+        $this->assertCount(3, $animals, 'Different letter cases must count as the same user.');
+    }
+
+    public function testResubmittingSameAnimalUpdatesScore(): void
+    {
+        $this->submitVote('John', 'Cat', 50);
         $this->submitVote('John', 'Cat', 80);
 
         $all = $this->votes->findBy(['name' => 'John']);
         $this->assertCount(1, $all);
         $this->assertSame('Cat', $all[0]->getAnimal());
         $this->assertSame(80, $all[0]->getScore());
+    }
+
+    public function testUserKeepsUpToThreeAnimals(): void
+    {
+        $this->submitVote('Lea', 'Cat', 10);
+        $this->submitVote('Lea', 'Dog', 20);
+        $this->submitVote('Lea', 'Fish', 30);
+
+        $animals = array_map(
+            static fn ($v) => $v->getAnimal(),
+            $this->votes->findByName('Lea')
+        );
+        sort($animals);
+        $this->assertSame(['Cat', 'Dog', 'Fish'], $animals);
+    }
+
+    public function testAdamScenarioRemovesBird(): void
+    {
+        $this->submitVote('Adam', 'Cat', 80);
+        $this->submitVote('Adam', 'Dog', 90);
+        $this->submitVote('Adam', 'Bird', 70);
+        $this->submitVote('Adam', 'Horse', 60);
+
+        $animals = array_map(
+            static fn ($v) => $v->getAnimal(),
+            $this->votes->findByName('Adam')
+        );
+        sort($animals);
+
+        $this->assertSame(['Cat', 'Dog', 'Horse'], $animals);
+        $this->assertNotContains('Bird', $animals);
+    }
+
+    public function testAdamLionAlwaysKeptAfterMultipleSubmissions(): void
+    {
+        $this->submitVote('Adam', 'Cat', 90);
+        $this->submitVote('Adam', 'Dog', 85);
+        $this->submitVote('Adam', 'Bird', 80);
+        $this->submitVote('Adam', 'Fish', 5);
+        $this->submitVote('Adam', 'Lion', 95);
+
+        $animals = array_map(
+            static fn ($v) => $v->getAnimal(),
+            $this->votes->findByName('Adam')
+        );
+        sort($animals);
+
+        $this->assertCount(3, $animals);
+        $this->assertContains('Lion', $animals, 'The last submitted animal must always be kept.');
+        $this->assertSame(['Cat', 'Dog', 'Lion'], $animals);
+    }
+
+    public function testLastSubmittedKeptEvenWithLowestScore(): void
+    {
+        $this->submitVote('Zoe', 'Cat', 90);
+        $this->submitVote('Zoe', 'Dog', 85);
+        $this->submitVote('Zoe', 'Bird', 80);
+        $this->submitVote('Zoe', 'Mouse', 1);
+
+        $animals = array_map(
+            static fn ($v) => $v->getAnimal(),
+            $this->votes->findByName('Zoe')
+        );
+        sort($animals);
+
+        $this->assertSame(['Cat', 'Dog', 'Mouse'], $animals);
+        $this->assertContains('Mouse', $animals, 'The latest entry stays even with the lowest score.');
+    }
+
+    public function testEvictionKeepsLatestAndTwoHighestScores(): void
+    {
+        $this->submitVote('Lea', 'Cat', 90);
+        $this->submitVote('Lea', 'Dog', 80);
+        $this->submitVote('Lea', 'Fish', 70);
+        $this->submitVote('Lea', 'Bird', 10);
+
+        $animals = array_map(
+            static fn ($v) => $v->getAnimal(),
+            $this->votes->findByName('Lea')
+        );
+        sort($animals);
+
+        $this->assertCount(3, $animals);
+        $this->assertContains('Bird', $animals, 'The latest submission must always be kept, even with a low score.');
+        $this->assertContains('Cat', $animals, 'The highest score must be kept.');
+        $this->assertContains('Dog', $animals, 'The second highest score must be kept.');
+        $this->assertNotContains('Fish', $animals, 'The lowest-scoring non-latest animal must be evicted.');
+    }
+
+    public function testRepeatedEvictionAlwaysKeepsTwoHighestPlusLatest(): void
+    {
+        $this->submitVote('Tom', 'Cat', 50);
+        $this->submitVote('Tom', 'Dog', 40);
+        $this->submitVote('Tom', 'Fish', 30);
+        $this->submitVote('Tom', 'Bird', 20);
+        $this->submitVote('Tom', 'Rat', 10);
+
+        $animals = array_map(
+            static fn ($v) => $v->getAnimal(),
+            $this->votes->findByName('Tom')
+        );
+        sort($animals);
+
+        $this->assertSame(['Cat', 'Dog', 'Rat'], $animals);
     }
 
     public function testInvalidNameIsNotSavedAndErrorIsShown(): void

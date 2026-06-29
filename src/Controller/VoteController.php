@@ -4,8 +4,7 @@ namespace App\Controller;
 
 use App\Entity\Vote;
 use App\Form\VoteType;
-use App\Repository\VoteRepository;
-use Doctrine\ORM\EntityManagerInterface;
+use App\Service\VoteManager;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -14,21 +13,16 @@ use Symfony\Component\Routing\Attribute\Route;
 class VoteController extends AbstractController
 {
     #[Route('/', name: 'vote_submit', methods: ['GET', 'POST'])]
-    public function index(Request $request, EntityManagerInterface $em, VoteRepository $votes): Response
+    public function index(Request $request, VoteManager $voteManager): Response
     {
         $form = $this->createForm(VoteType::class);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
+            /** @var Vote $submitted */
             $submitted = $form->getData();
 
-            $vote = $votes->findOneByName($submitted->getName()) ?? new Vote();
-            $vote->setName($submitted->getName());
-            $vote->setAnimal($submitted->getAnimal());
-            $vote->setScore($submitted->getScore());
-
-            $em->persist($vote);
-            $em->flush();
+            $voteManager->submit($submitted);
 
             $this->addFlash('success', 'Your vote has been saved.');
 

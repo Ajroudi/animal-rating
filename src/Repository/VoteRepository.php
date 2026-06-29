@@ -18,7 +18,25 @@ class VoteRepository extends ServiceEntityRepository
 
     public function findOneByName(string $name): ?Vote
     {
-        return $this->findOneBy(['name' => trim($name)]);
+        return $this->findOneBy(['name' => Vote::normalizeName($name)]);
+    }
+
+    public function findOneByNameAndAnimal(string $name, string $animal): ?Vote
+    {
+        return $this->findOneBy([
+            'name' => Vote::normalizeName($name),
+            'animal' => Vote::normalizeAnimal($animal),
+        ]);
+    }
+
+    public function findByName(string $name): array
+    {
+        return $this->findBy(['name' => Vote::normalizeName($name)]);
+    }
+
+    public function findByNameOldestFirst(string $name): array
+    {
+        return $this->findBy(['name' => Vote::normalizeName($name)], ['createdAt' => 'ASC', 'id' => 'ASC']);
     }
 
     public function getAnimalStatistics(): array
