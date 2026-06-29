@@ -1,0 +1,19 @@
+{% extends 'base.html.twig' %}
+
+{% block body %}
+    <h1>Submit your favourite animal</h1>
+
+    {% for message in app.flashes('success') %}
+        <div style="color:green">
+            {{ message }}
+        </div>
+    {% endfor %}
+
+    {{ form_start(form) }}
+        {{ form_row(form.name) }}
+        {{ form_row(form.animal) }}
+        {{ form_row(form.score) }}
+
+        <button type="submit">Submit</button>
+    {{ form_end(form) }}
+{% endblock %}
