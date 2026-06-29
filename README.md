@@ -7,7 +7,8 @@ score, and view aggregated statistics.
   Animal names are case-insensitive and stored consistently. Invalid input is not
   saved and the error is shown to the user.
 - `/admin` — animals ranked by popularity (most-cited first), with the number of
-  people who cited each animal and their average score.
+  people who cited each animal and their average score. Ties on the vote count are
+  broken by the higher average score.
 
 ## Favourite-animals rule
 
