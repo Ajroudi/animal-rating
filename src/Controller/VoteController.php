@@ -15,16 +15,29 @@ class VoteController extends AbstractController
     #[Route('/', name: 'vote_submit')]
     public function index(Request $request, EntityManagerInterface $em): Response
     {
-        $vote = new Vote();
-
-        $form = $this->createForm(VoteType::class, $vote);
+        $form = $this->createForm(VoteType::class);
         $form->handleRequest($request);
-
         if ($form->isSubmitted() && $form->isValid()) {
-            $em->persist($vote);
+            $data = $form->getData();
+
+            $name = trim($data->getName());
+            $animal = ucfirst(strtolower(trim($data->getAnimal())));
+            $score = $data->getScore();
+
+            $vote = $em->getRepository(Vote::class)->findOneBy(['name' => $name]);
+            
+            if (!$vote) {
+                $vote = new Vote();
+                $vote->setName($name);
+                $entityManager->persist($vote);
+            }
+        
+            $vote->setAnimal($animal);
+            $vote->setScore($score);
+
             $em->flush();
 
-            $this->addFlash('success', 'Vote saved successfully');
+            $this->addFlash('success', 'Your vote has been saved.');
 
             return $this->redirectToRoute('vote_submit');
         }
