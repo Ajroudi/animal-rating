@@ -1,0 +1,25 @@
+{% extends 'base.html.twig' %}
+
+{% block body %}
+    <h1>Animal Statistics</h1>
+
+    <table border="1" cellpadding="10">
+        <thead>
+            <tr>
+                <th>Animal</th>
+                <th>Votes</th>
+                <th>Average Score</th>
+            </tr>
+        </thead>
+
+        <tbody>
+        {% for stat in stats %}
+            <tr>
+                <td>{{ stat.animal }}</td>
+                <td>{{ stat.votes }}</td>
+                <td>{{ stat.averageScore|number_format(2) }}</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+{% endblock %}

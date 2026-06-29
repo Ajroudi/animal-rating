@@ -29,7 +29,7 @@ class VoteController extends AbstractController
             if (!$vote) {
                 $vote = new Vote();
                 $vote->setName($name);
-                $entityManager->persist($vote);
+                $em->persist($vote);
             }
         
             $vote->setAnimal($animal);
