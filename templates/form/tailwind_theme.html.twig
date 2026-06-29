@@ -1,0 +1,33 @@
+{% use 'form_div_layout.html.twig' %}
+
+{%- block form_row -%}
+    {%- set row_attr = row_attr|merge({class: (row_attr.class|default('')) ~ ' space-y-1'}) -%}
+    {{- parent() -}}
+{%- endblock -%}
+
+{%- block form_label -%}
+    {%- set label_attr = label_attr|merge({class: (label_attr.class|default('')) ~ ' block text-sm font-medium text-slate-700'}) -%}
+    {{- parent() -}}
+{%- endblock -%}
+
+{%- block widget_attributes -%}
+    {%- set base = 'block w-full rounded-lg border bg-white px-3 py-2 text-slate-900 shadow-sm transition placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500' -%}
+    {%- set state = errors|length ? ' border-red-400 focus:ring-red-500 focus:border-red-500' : ' border-slate-300' -%}
+    {%- set attr = attr|merge({class: (attr.class|default('')) ~ ' ' ~ base ~ state}) -%}
+    {{- parent() -}}
+{%- endblock -%}
+
+{%- block form_help -%}
+    {%- set help_attr = help_attr|merge({class: (help_attr.class|default('')) ~ ' mt-1 text-sm text-slate-500'}) -%}
+    {{- parent() -}}
+{%- endblock -%}
+
+{%- block form_errors -%}
+    {%- if errors|length > 0 -%}
+        <ul class="mt-1 space-y-1" role="alert">
+            {%- for error in errors -%}
+                <li class="text-sm text-red-600" id="{{ id ~ '_error' ~ loop.index }}">{{ error.message }}</li>
+            {%- endfor -%}
+        </ul>
+    {%- endif -%}
+{%- endblock -%}
